@@ -1,0 +1,10 @@
+# Local build output
+bin/
+dist/
+
+# Local deployment files (contain machine-specific config and secrets)
+deploy/
+*.env
+
+# Internal notes, never published
+CONTACTS.md

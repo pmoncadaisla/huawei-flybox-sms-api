@@ -1,0 +1,97 @@
+openapi: 3.0.3
+info:
+  title: SMS API
+  description: >
+    REST API for sending SMS messages through a Huawei-based 5G router
+    (tested on the H153-381 "flybox" CPE), using the router's SIM card
+    instead of a paid SMS gateway.
+  version: "1.0.0"
+servers:
+  - url: http://localhost:8080
+    description: Local instance
+paths:
+  /health:
+    get:
+      summary: Service health check
+      operationId: getHealth
+      responses:
+        "200":
+          description: The service is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+              example:
+                status: ok
+  /sms:
+    post:
+      summary: Send an SMS
+      operationId: sendSms
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendSMSRequest"
+            example:
+              phone: "+34600000000"
+              message: "Hello from the API"
+      responses:
+        "200":
+          description: The router accepted and queued the SMS for delivery
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendSMSResponse"
+              example:
+                status: sent
+        "400":
+          description: Invalid request (missing phone or message)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: >
+            The router rejected the request, or the login/session against it
+            failed. Note that a 200 OK means the router queued the message,
+            not that it was transmitted over the network; check the router's
+            web interface for the actual delivery status (see the README
+            troubleshooting section).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+    SendSMSRequest:
+      type: object
+      required:
+        - phone
+        - message
+      properties:
+        phone:
+          type: string
+          description: Destination number in international format
+          example: "+34600000000"
+        message:
+          type: string
+          description: SMS body
+          example: "Hello from the API"
+    SendSMSResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: sent
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
